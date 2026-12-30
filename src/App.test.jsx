@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import App from './App.jsx'
 
 const menus = ['menu1', 'menu2', 'menu3']
+const navLinks = [...menus, 'login']
 
 function Location() {
   return <output data-testid="location">{useLocation().pathname}</output>
@@ -36,12 +37,12 @@ describe('App', () => {
     expect(activeLinks()).toEqual([])
   })
 
-  it('links to every menu page', () => {
+  it('links to every menu page and the login page', () => {
     renderAt('/')
 
     const links = screen.getAllByRole('link')
-    expect(links.map((link) => link.textContent)).toEqual(menus)
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(menus.map((menu) => `/${menu}`))
+    expect(links.map((link) => link.textContent)).toEqual(navLinks)
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(navLinks.map((link) => `/${link}`))
   })
 
   it.each(menus)('shows %s and marks only its link as active', (menu) => {
@@ -59,6 +60,38 @@ describe('App', () => {
     expect(pathname()).toBe('/menu2')
     expect(heading()).toBe('menu2')
     expect(activeLinks()).toEqual(['menu2'])
+  })
+
+  it('shows the login form and marks the login link as active', () => {
+    renderAt('/login')
+
+    expect(heading()).toBe('Log in')
+    expect(activeLinks()).toEqual(['login'])
+    expect(screen.getByLabelText('Email')).toHaveProperty('type', 'email')
+    expect(screen.getByLabelText('Password')).toHaveProperty('type', 'password')
+    expect(screen.getByRole('button', { name: 'Log in' })).toBeTruthy()
+  })
+
+  it('opens the login page when the login link is clicked', () => {
+    renderAt('/')
+
+    fireEvent.click(screen.getByRole('link', { name: 'login' }))
+
+    expect(pathname()).toBe('/login')
+    expect(heading()).toBe('Log in')
+  })
+
+  it('stays on the login page and shows a notice when the form is submitted', () => {
+    renderAt('/login')
+
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'user@example.com' } })
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret' } })
+    expect(screen.queryByRole('status')).toBeNull()
+
+    fireEvent.submit(screen.getByRole('button', { name: 'Log in' }).form)
+
+    expect(pathname()).toBe('/login')
+    expect(screen.getByRole('status').textContent).toBe('Login is not connected to a server yet.')
   })
 
   it('redirects unknown paths to the home page', () => {

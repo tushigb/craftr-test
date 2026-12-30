@@ -1,6 +1,8 @@
 import { Navigate, NavLink, Route, Routes } from 'react-router'
+import Login from './Login.jsx'
 
 const menus = ['menu1', 'menu2', 'menu3']
+const links = [...menus, 'login']
 
 function Page({ title }) {
   return (
@@ -16,14 +18,14 @@ export default function App() {
       <header className="border-b border-slate-200 bg-white/70 p-4 dark:border-slate-800 dark:bg-slate-900/70">
         <nav>
           <ul className="flex flex-wrap justify-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-300">
-            {menus.map((menu) => (
-              <li key={menu}>
+            {links.map((link) => (
+              <li key={link}>
                 {/* NavLink sets aria-current="page" on the active link. */}
                 <NavLink
-                  to={`/${menu}`}
+                  to={`/${link}`}
                   className="block rounded-full px-4 py-2 transition-colors hover:bg-indigo-100 hover:text-indigo-700 focus-visible:outline-2 focus-visible:outline-indigo-500 aria-[current=page]:bg-indigo-100 aria-[current=page]:text-indigo-700 dark:hover:bg-slate-800 dark:hover:text-white dark:aria-[current=page]:bg-slate-800 dark:aria-[current=page]:text-white"
                 >
-                  {menu}
+                  {link}
                 </NavLink>
               </li>
             ))}
@@ -36,6 +38,7 @@ export default function App() {
           {menus.map((menu) => (
             <Route key={menu} path={`/${menu}`} element={<Page title={menu} />} />
           ))}
+          <Route path="/login" element={<Login />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
